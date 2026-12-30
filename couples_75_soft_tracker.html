@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Couples 75 Soft Tracker — Kevin & Courtney</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Google Font: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        sage: {
+                            50: '#f4f7f4',
+                            100: '#e3ebe3',
+                            200: '#c7d8c7',
+                            500: '#5d825d',
+                            600: '#496849',
+                            700: '#3c543c',
+                        },
+                        slatebrand: {
+                            50: '#f4f7fa',
+                            100: '#e6edf4',
+                            200: '#cad9e7',
+                            500: '#4f7093',
+                            600: '#3e5977',
+                            700: '#344960',
+                        },
+                        cream: '#f9f8f5',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #f9f8f5;
+            color: #1f2937;
+            font-family: 'Inter', sans-serif;
+        }
+        /* Smooth custom checkbox styling */
+        .habit-card {
+            transition: all 0.18s ease-in-out;
+        }
+        .habit-card:active {
+            transform: scale(0.99);
+        }
+        /* Custom Scrollbar for calendar strip on mobile */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f0ec;
+            border-radius: 8px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 8px;
+        }
+        /* Print Styles */
+        @media print {
+            body {
+                background-color: #ffffff !important;
+                color: #000000 !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-only {
+                display: block !important;
+            }
+            .print-break-inside-avoid {
+                break-inside: avoid;
+            }
+            .shadow-sm, .shadow-md, .shadow-lg {
+                box-shadow: none !important;
+            }
+            .border {
+                border-color: #d1d5db !important;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen antialiased pb-16">
+
+    <!-- Toast Notification Container (No alerts!) -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300 translate-y-2 opacity-0 no-print">
+        <div class="bg-gray-900 text-white px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2">
+            <span id="toast-message">Saved!</span>
+        </div>
+    </div>
+
+    <!-- Custom Confirmation Modal (No confirm()!) -->
+    <div id="reset-modal" class="fixed inset-0 z-50 hidden bg-black/40 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl border border-gray-100">
+            <h3 class="text-lg font-bold text-gray-900 mb-2">Reset All Progress?</h3>
+            <p class="text-sm text-gray-600 mb-6">This will permanently clear all checked habits, Read/Listen preferences, and daily notes for both Kevin and Courtney.</p>
+            <div class="flex items-center justify-end gap-3">
+                <button id="cancel-reset-btn" class="px-4 py-2 rounded-xl text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 transition">Cancel</button>
+                <button id="confirm-reset-btn" class="px-4 py-2 rounded-xl text-sm font-semibold text-white bg-red-600 hover:bg-red-700 transition">Yes, Reset All</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-6 sm:pt-8">
+
+        <!-- Header -->
+        <header class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6 sm:mb-8">
+            <div>
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sage-100 text-sage-700 text-xs font-semibold tracking-wide uppercase mb-2">
+                    <span>Jan 3 – Mar 18, 2027</span>
+                    <span>•</span>
+                    <span>75 Days</span>
+                </div>
+                <h1 class="text-2xl sm:text-4xl font-extrabold text-gray-900 tracking-tight">Couples 75 Soft Tracker</h1>
+                <p class="text-sm sm:text-base text-gray-600 mt-1">Shared daily accountability for <span class="font-semibold text-slatebrand-600">Kevin</span> & <span class="font-semibold text-sage-600">Courtney</span></p>
+            </div>
+            <!-- Action Buttons -->
+            <div class="flex flex-wrap items-center gap-2 no-print">
+                <button id="jump-today-btn" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-white border border-gray-200 text-gray-700 hover:bg-gray-50 shadow-sm transition flex items-center gap-1.5">
+                    <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                    Day 1
+                </button>
+                <button id="print-btn" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-white border border-gray-200 text-gray-700 hover:bg-gray-50 shadow-sm transition flex items-center gap-1.5">
+                    <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                    Print / Export
+                </button>
+                <button id="open-reset-btn" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-white border border-red-200 text-red-600 hover:bg-red-50 shadow-sm transition">
+                    Reset
+                </button>
+            </div>
+        </header>
+
+        <!-- Overall Progress Dashboard -->
+        <section class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6 sm:mb-8">
+            <!-- Kevin Card -->
+            <div class="bg-white rounded-2xl p-5 border border-slatebrand-200/70 shadow-sm flex flex-col justify-between">
+                <div class="flex items-center justify-between mb-3">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-9 h-9 rounded-xl bg-slatebrand-100 text-slatebrand-700 flex items-center justify-center font-bold text-sm">K</div>
+                        <div>
+                            <h2 class="text-sm font-bold text-gray-900">Kevin</h2>
+                            <p class="text-xs text-gray-500" id="kevin-tasks-count">0 / 525 habits</p>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <span class="text-2xl font-extrabold text-slatebrand-600" id="kevin-pct">0%</span>
+                    </div>
+                </div>
+                <div class="w-full bg-slatebrand-50 rounded-full h-2.5 mb-3 overflow-hidden">
+                    <div id="kevin-bar" class="bg-slatebrand-500 h-2.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+                <div class="flex items-center justify-between text-xs text-gray-600">
+                    <span>Current Streak</span>
+                    <span class="font-bold text-slatebrand-700 bg-slatebrand-50 px-2.5 py-0.5 rounded-full" id="kevin-streak">0 days</span>
+                </div>
+            </div>
+
+            <!-- Courtney Card -->
+            <div class="bg-white rounded-2xl p-5 border border-sage-200/70 shadow-sm flex flex-col justify-between">
+                <div class="flex items-center justify-between mb-3">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-9 h-9 rounded-xl bg-sage-100 text-sage-700 flex items-center justify-center font-bold text-sm">C</div>
+                        <div>
+                            <h2 class="text-sm font-bold text-gray-900">Courtney</h2>
+                            <p class="text-xs text-gray-500" id="courtney-tasks-count">0 / 525 habits</p>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <span class="text-2xl font-extrabold text-sage-600" id="courtney-pct">0%</span>
+                    </div>
+                </div>
+                <div class="w-full bg-sage-50 rounded-full h-2.5 mb-3 overflow-hidden">
+                    <div id="courtney-bar" class="bg-sage-500 h-2.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+                <div class="flex items-center justify-between text-xs text-gray-600">
+                    <span>Current Streak</span>
+                    <span class="font-bold text-sage-700 bg-sage-50 px-2.5 py-0.5 rounded-full" id="courtney-streak">0 days</span>
+                </div>
+            </div>
+
+            <!-- Combined Couples Card -->
+            <div class="bg-gradient-to-br from-slatebrand-600 to-sage-600 rounded-2xl p-5 text-white shadow-sm flex flex-col justify-between">
+                <div class="flex items-center justify-between mb-3">
+                    <div>
+                        <h2 class="text-sm font-bold text-white/90 uppercase tracking-wider">Couples Combined</h2>
+                        <p class="text-xs text-white/75" id="combined-days-done">0 / 75 perfect days together</p>
+                    </div>
+                    <span class="text-3xl font-extrabold" id="combined-pct">0%</span>
+                </div>
+                <div class="w-full bg-white/20 rounded-full h-2.5 mb-3 overflow-hidden">
+                    <div id="combined-bar" class="bg-white h-2.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+                <div class="flex items-center justify-between text-xs text-white/85">
+                    <span>Total Checked Together</span>
+                    <span class="font-bold" id="combined-tasks-count">0 / 1,050</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Daily Interactive Checklist View -->
+        <section class="bg-white rounded-3xl border border-gray-200/80 shadow-sm p-4 sm:p-6 mb-6 sm:mb-8 print-break-inside-avoid">
+            <!-- Selected Day Navigation Header -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 mb-5 border-b border-gray-100">
+                <div class="flex items-center gap-3">
+                    <button id="prev-day-btn" class="p-2.5 rounded-xl border border-gray-200 hover:bg-gray-50 text-gray-600 disabled:opacity-40 disabled:cursor-not-allowed transition no-print" aria-label="Previous Day">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+                    </button>
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <h2 id="current-day-title" class="text-xl sm:text-2xl font-extrabold text-gray-900">Day 1</h2>
+                            <span id="travel-badge" class="hidden inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 border border-amber-200">
+                                ✈️ Travel Day
+                            </span>
+                        </div>
+                        <p id="current-day-date" class="text-sm font-medium text-gray-500">Sunday, January 3, 2027</p>
+                    </div>
+                    <button id="next-day-btn" class="p-2.5 rounded-xl border border-gray-200 hover:bg-gray-50 text-gray-600 disabled:opacity-40 disabled:cursor-not-allowed transition no-print" aria-label="Next Day">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                    </button>
+                </div>
+
+                <!-- Mobile Person Toggle (Hidden on md+ desktop) -->
+                <div class="flex md:hidden bg-gray-100 p-1 rounded-xl no-print">
+                    <button id="tab-kevin" class="flex-1 py-2 px-3 rounded-lg text-sm font-semibold transition bg-white text-slatebrand-700 shadow-sm">Kevin</button>
+                    <button id="tab-courtney" class="flex-1 py-2 px-3 rounded-lg text-sm font-semibold transition text-gray-600">Courtney</button>
+                    <button id="tab-both" class="flex-1 py-2 px-3 rounded-lg text-sm font-semibold transition text-gray-600">Both</button>
+                </div>
+            </div>
+
+            <!-- Two-Column Side-by-Side Checklists -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6" id="daily-columns">
+                <!-- Kevin Column -->
+                <div id="col-kevin" class="bg-slatebrand-50/60 rounded-2xl p-4 sm:p-5 border border-slatebrand-100">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-3 h-3 rounded-full bg-slatebrand-500"></span>
+                            <h3 class="text-lg font-bold text-slatebrand-700">Kevin's Checklist</h3>
+                        </div>
+                        <span id="kevin-day-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-white text-slatebrand-700 border border-slatebrand-200">0 / 7</span>
+                    </div>
+                    <div id="kevin-habits-list" class="space-y-2.5">
+                        <!-- Dynamically rendered -->
+                    </div>
+                </div>
+
+                <!-- Courtney Column -->
+                <div id="col-courtney" class="bg-sage-50/60 rounded-2xl p-4 sm:p-5 border border-sage-100">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-3 h-3 rounded-full bg-sage-500"></span>
+                            <h3 class="text-lg font-bold text-sage-700">Courtney's Checklist</h3>
+                        </div>
+                        <span id="courtney-day-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-white text-sage-700 border border-sage-200">0 / 7</span>
+                    </div>
+                    <div id="courtney-habits-list" class="space-y-2.5">
+                        <!-- Dynamically rendered -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Daily Quick Notes -->
+            <div class="mt-6 pt-5 border-t border-gray-100">
+                <label for="daily-notes" class="block text-sm font-bold text-gray-800 mb-2 flex items-center gap-2">
+                    <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+                    Quick Notes for <span id="notes-day-label">Day 1</span>
+                </label>
+                <textarea id="daily-notes" rows="2" placeholder="Log your workout, book read/listened to, dinner plan, or wins for the day..." class="w-full rounded-xl border border-gray-200 bg-gray-50/50 focus:bg-white focus:ring-2 focus:ring-sage-500/30 focus:border-sage-500 p-3 text-sm text-gray-800 outline-none transition resize-none"></textarea>
+                <p class="text-xs text-gray-400 mt-1.5 no-print">Notes save automatically as you type.</p>
+            </div>
+        </section>
+
+        <!-- 75-Day Calendar Grid -->
+        <section class="bg-white rounded-3xl border border-gray-200/80 shadow-sm p-4 sm:p-6 print-break-inside-avoid">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+                <div>
+                    <h2 class="text-lg sm:text-xl font-bold text-gray-900">75-Day Progress Map</h2>
+                    <p class="text-xs sm:text-sm text-gray-500">Click any day to jump directly to its checklist.</p>
+                </div>
+                <!-- Legend -->
+                <div class="flex flex-wrap items-center gap-3 text-xs font-medium text-gray-600">
+                    <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-gray-100 border border-gray-200"></span> Empty</span>
+                    <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-slatebrand-200"></span> Partial</span>
+                    <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-sage-500"></span> Both Complete</span>
+                    <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-amber-100 border border-amber-400"></span> Travel (69–72)</span>
+                </div>
+            </div>
+
+            <div id="calendar-grid" class="grid grid-cols-5 sm:grid-cols-9 md:grid-cols-10 lg:grid-cols-15 gap-2">
+                <!-- Dynamically generated 75 day buttons -->
+            </div>
+        </section>
+
+        <!-- Print-Only Summary Footer -->
+        <div class="hidden print-only mt-8 pt-4 border-t border-gray-300 text-xs text-gray-600 flex justify-between">
+            <span>Couples 75 Soft Challenge (Jan 3 – Mar 18, 2027)</span>
+            <span>Kevin & Courtney • Printed Tracker</span>
+        </div>
+
+    </div>
+
+    <script>
+        /**
+         * Couples 75 Soft Challenge Tracker
+         * Start Date: January 3, 2027 (Day 1)
+         * End Date: March 18, 2027 (Day 75)
+         */
+
+        const STORAGE_KEY = 'couples_75_soft_2027_v1';
+        const TOTAL_DAYS = 75;
+        const START_DATE = new Date(2027, 0, 3); // Jan 3, 2027 (Month is 0-indexed)
+        const TRAVEL_DAYS = new Set([69, 70, 71, 72]); // March 12 - 15, 2027
+
+        const HABITS = [
+            {
+                id: 'water',
+                label: 'Water (3L)',
+                desc: 'Hit daily 3-liter hydration goal',
+                icon: '💧'
+            },
+            {
+                id: 'workout',
+                label: 'Workout / Walk',
+                desc: '45 minutes of exercise or active recovery walk',
+                icon: '🏋️'
+            },
+            {
+                id: 'steps',
+                label: 'Steps Goal',
+                desc: '8,000 – 10,000 steps today',
+                icon: '👟'
+            },
+            {
+                id: 'reading',
+                label: 'Read / Listen to a Book',
+                desc: '10 pages of nonfiction or audiobook session',
+                icon: '📚',
+                hasModeToggle: true
+            },
+            {
+                id: 'loseit',
+                label: 'Lose It! Tracked',
+                desc: 'Tracked all food & drinks in Lose It! app',
+                icon: '📱'
+            },
+            {
+                id: 'nutrition',
+                label: 'Nutrition',
+                desc: 'Whole foods, high protein, low carb / dairy-free',
+                icon: '🥗'
+            },
+            {
+                id: 'alcohol',
+                label: 'Alcohol Rule',
+                desc: 'Social occasions only / zero weekday solo drinks',
+                icon: '🚫'
+            }
+        ];
+
+        // Default Empty State Generator
+        function createEmptyDay() {
+            return {
+                kevin: {
+                    water: false,
+                    workout: false,
+                    steps: false,
+                    reading: false,
+                    readingMode: 'Read', // 'Read' or 'Listen'
+                    loseit: false,
+                    nutrition: false,
+                    alcohol: false
+                },
+                courtney: {
+                    water: false,
+                    workout: false,
+                    steps: false,
+                    reading: false,
+                    readingMode: 'Read', // 'Read' or 'Listen'
+                    loseit: false,
+                    nutrition: false,
+                    alcohol: false
+                },
+                notes: ''
+            };
+        }
+
+        // Load state from localStorage safely
+        let state = {
+            selectedDay: 1,
+            days: {}
+        };
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && typeof parsed === 'object' && parsed.days) {
+                        state = parsed;
+                    }
+                }
+            } catch (err) {
+                console.error('Could not load saved state:', err);
+            }
+            // Ensure all 75 days exist
+            for (let d = 1; d <= TOTAL_DAYS; d++) {
+                if (!state.days[d]) {
+                    state.days[d] = createEmptyDay();
+                }
+            }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (err) {
+                console.error('Could not save state:', err);
+            }
+        }
+
+        // Toast Helper
+        let toastTimer = null;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toast-message');
+            toastMsg.textContent = msg;
+            toast.classList.remove('hidden');
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('translate-y-2', 'opacity-0');
+                setTimeout(() => toast.classList.add('hidden'), 300);
+            }, 2200);
+        }
+
+        // Date Formatter for a given Day number (1..75)
+        function getDateForDay(dayNum) {
+            const d = new Date(START_DATE);
+            d.setDate(START_DATE.getDate() + (dayNum - 1));
+            return d;
+        }
+
+        function formatShortDate(dateObj) {
+            return dateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+        }
+
+        function formatLongDate(dateObj) {
+            return dateObj.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+        }
+
+        // Calculate completions
+        function countCompleted(personObj) {
+            return HABITS.reduce((acc, h) => acc + (personObj[h.id] ? 1 : 0), 0);
+        }
+
+        function calculateStreak(personKey) {
+            let streak = 0;
+            // Find the latest day with any completion or start from selectedDay
+            let startIdx = state.selectedDay;
+            // Count backwards from selectedDay while all 7 habits are complete
+            for (let d = startIdx; d >= 1; d--) {
+                if (countCompleted(state.days[d][personKey]) === HABITS.length) {
+                    streak++;
+                } else {
+                    break;
+                }
+            }
+            return streak;
+        }
+
+        // Render Overall Dashboard Metrics
+        function renderDashboard() {
+            const totalPerPerson = TOTAL_DAYS * HABITS.length; // 525
+            let kTotal = 0;
+            let cTotal = 0;
+            let perfectBothDays = 0;
+
+            for (let d = 1; d <= TOTAL_DAYS; d++) {
+                const kCount = countCompleted(state.days[d].kevin);
+                const cCount = countCompleted(state.days[d].courtney);
+                kTotal += kCount;
+                cTotal += cCount;
+                if (kCount === HABITS.length && cCount === HABITS.length) {
+                    perfectBothDays++;
+                }
+            }
+
+            const kPct = Math.round((kTotal / totalPerPerson) * 100);
+            const cPct = Math.round((cTotal / totalPerPerson) * 100);
+            const combPct = Math.round(((kTotal + cTotal) / (totalPerPerson * 2)) * 100);
+
+            document.getElementById('kevin-tasks-count').textContent = `${kTotal} / ${totalPerPerson} habits`;
+            document.getElementById('kevin-pct').textContent = `${kPct}%`;
+            document.getElementById('kevin-bar').style.width = `${kPct}%`;
+            const kStreak = calculateStreak('kevin');
+            document.getElementById('kevin-streak').textContent = `${kStreak} ${kStreak === 1 ? 'day' : 'days'}`;
+
+            document.getElementById('courtney-tasks-count').textContent = `${cTotal} / ${totalPerPerson} habits`;
+            document.getElementById('courtney-pct').textContent = `${cPct}%`;
+            document.getElementById('courtney-bar').style.width = `${cPct}%`;
+            const cStreak = calculateStreak('courtney');
+            document.getElementById('courtney-streak').textContent = `${cStreak} ${cStreak === 1 ? 'day' : 'days'}`;
+
+            document.getElementById('combined-pct').textContent = `${combPct}%`;
+            document.getElementById('combined-bar').style.width = `${combPct}%`;
+            document.getElementById('combined-tasks-count').textContent = `${kTotal + cTotal} / ${totalPerPerson * 2}`;
+            document.getElementById('combined-days-done').textContent = `${perfectBothDays} / ${TOTAL_DAYS} perfect days together`;
+        }
+
+        // Render Checklist for a single person
+        function renderPersonChecklist(personKey, containerId, accentClass) {
+            const container = document.getElementById(containerId);
+            const dayData = state.days[state.selectedDay][personKey];
+            const isKevin = personKey === 'kevin';
+
+            container.innerHTML = '';
+
+            HABITS.forEach(habit => {
+                const isChecked = !!dayData[habit.id];
+                const card = document.createElement('div');
+                card.className = `habit-card flex items-start justify-between gap-3 p-3.5 rounded-xl border cursor-pointer select-none ${
+                    isChecked
+                        ? isKevin
+                            ? 'bg-white border-slatebrand-400 shadow-sm'
+                            : 'bg-white border-sage-400 shadow-sm'
+                        : 'bg-white/70 border-gray-200/80 hover:bg-white'
+                }`;
+
+                // Checkbox + text wrapper
+                const left = document.createElement('div');
+                left.className = 'flex items-start gap-3 flex-1';
+
+                const checkbox = document.createElement('button');
+                checkbox.type = 'button';
+                checkbox.setAttribute('aria-checked', isChecked);
+                checkbox.className = `mt-0.5 w-6 h-6 rounded-lg flex items-center justify-center flex-shrink-0 border-2 transition ${
+                    isChecked
+                        ? isKevin
+                            ? 'bg-slatebrand-500 border-slatebrand-500 text-white'
+                            : 'bg-sage-500 border-sage-500 text-white'
+                        : 'bg-white border-gray-300'
+                }`;
+                checkbox.innerHTML = isChecked
+                    ? `<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>`
+                    : '';
+
+                const textWrap = document.createElement('div');
+                textWrap.className = 'flex-1';
+
+                const titleRow = document.createElement('div');
+                titleRow.className = 'flex flex-wrap items-center gap-2';
+
+                const title = document.createElement('span');
+                title.className = `text-sm font-semibold ${isChecked ? 'text-gray-900 line-through decoration-gray-400/70' : 'text-gray-900'}`;
+                title.textContent = `${habit.icon} ${habit.label}`;
+                titleRow.appendChild(title);
+
+                // Optional Read / Listen Toggle inside the Reading habit
+                if (habit.hasModeToggle) {
+                    const toggleGroup = document.createElement('div');
+                    toggleGroup.className = 'inline-flex bg-gray-100 rounded-lg p-0.5 border border-gray-200/70 no-print';
+                    toggleGroup.addEventListener('click', (e) => e.stopPropagation());
+
+                    ['Read', 'Listen'].forEach(mode => {
+                        const btn = document.createElement('button');
+                        btn.type = 'button';
+                        const active = (dayData.readingMode || 'Read') === mode;
+                        btn.className = `px-2 py-0.5 text-[11px] font-semibold rounded-md transition ${
+                            active
+                                ? isKevin
+                                    ? 'bg-slatebrand-500 text-white shadow-sm'
+                                    : 'bg-sage-500 text-white shadow-sm'
+                                : 'text-gray-600 hover:text-gray-900'
+                        }`;
+                        btn.textContent = mode;
+                        btn.addEventListener('click', (e) => {
+                            e.stopPropagation();
+                            state.days[state.selectedDay][personKey].readingMode = mode;
+                            saveState();
+                            renderDailyView();
+                        });
+                        toggleGroup.appendChild(btn);
+                    });
+
+                    // Print label for selected mode
+                    const printMode = document.createElement('span');
+                    printMode.className = 'hidden print-only text-[11px] font-medium text-gray-600 ml-1';
+                    printMode.textContent = `(${dayData.readingMode || 'Read'})`;
+                    titleRow.appendChild(printMode);
+
+                    titleRow.appendChild(toggleGroup);
+                }
+
+                const desc = document.createElement('p');
+                desc.className = 'text-xs text-gray-500 mt-0.5';
+                desc.textContent = habit.desc;
+
+                textWrap.appendChild(titleRow);
+                textWrap.appendChild(desc);
+                left.appendChild(checkbox);
+                left.appendChild(textWrap);
+                card.appendChild(left);
+
+                // Toggle handler on card click
+                card.addEventListener('click', () => {
+                    state.days[state.selectedDay][personKey][habit.id] = !isChecked;
+                    saveState();
+                    renderAll();
+                });
+
+                container.appendChild(card);
+            });
+        }
+
+        // Render the currently selected Day View
+        function renderDailyView() {
+            const d = state.selectedDay;
+            const dateObj = getDateForDay(d);
+
+            document.getElementById('current-day-title').textContent = `Day ${d}`;
+            document.getElementById('current-day-date').textContent = formatLongDate(dateObj);
+            document.getElementById('notes-day-label').textContent = `Day ${d}`;
+
+            const travelBadge = document.getElementById('travel-badge');
+            if (TRAVEL_DAYS.has(d)) {
+                travelBadge.classList.remove('hidden');
+            } else {
+                travelBadge.classList.add('hidden');
+            }
+
+            document.getElementById('prev-day-btn').disabled = d <= 1;
+            document.getElementById('next-day-btn').disabled = d >= TOTAL_DAYS;
+
+            renderPersonChecklist('kevin', 'kevin-habits-list');
+            renderPersonChecklist('courtney', 'courtney-habits-list');
+
+            const kCount = countCompleted(state.days[d].kevin);
+            const cCount = countCompleted(state.days[d].courtney);
+            document.getElementById('kevin-day-badge').textContent = `${kCount} / ${HABITS.length}`;
+            document.getElementById('courtney-day-badge').textContent = `${cCount} / ${HABITS.length}`;
+
+            const notesEl = document.getElementById('daily-notes');
+            notesEl.value = state.days[d].notes || '';
+        }
+
+        // Render 75-Day Calendar Grid
+        function renderCalendarGrid() {
+            const grid = document.getElementById('calendar-grid');
+            grid.innerHTML = '';
+
+            for (let d = 1; d <= TOTAL_DAYS; d++) {
+                const kCount = countCompleted(state.days[d].kevin);
+                const cCount = countCompleted(state.days[d].courtney);
+                const total = kCount + cCount;
+                const isBothComplete = kCount === HABITS.length && cCount === HABITS.length;
+                const isTravel = TRAVEL_DAYS.has(d);
+                const isSelected = d === state.selectedDay;
+
+                const btn = document.createElement('button');
+                btn.type = 'button';
+
+                let bgClass = 'bg-gray-50 border-gray-200 text-gray-700 hover:bg-gray-100';
+                if (isBothComplete) {
+                    bgClass = 'bg-sage-500 border-sage-600 text-white hover:bg-sage-600';
+                } else if (total > 0) {
+                    bgClass = 'bg-slatebrand-100 border-slatebrand-300 text-slatebrand-800 hover:bg-slatebrand-200';
+                } else if (isTravel) {
+                    bgClass = 'bg-amber-50 border-amber-300 text-amber-900 hover:bg-amber-100';
+                }
+
+                const ringClass = isSelected ? 'ring-2 ring-offset-2 ring-gray-900 font-bold' : '';
+
+                btn.className = `relative flex flex-col items-center justify-center p-2 rounded-xl border text-center transition cursor-pointer ${bgClass} ${ringClass}`;
+
+                const dateShort = formatShortDate(getDateForDay(d));
+
+                btn.innerHTML = `
+                    ${isTravel ? `<span class="absolute -top-1.5 -right-1 text-[10px] bg-amber-400 text-amber-950 rounded-full w-4 h-4 flex items-center justify-center shadow-sm" title="Travel Day">✈</span>` : ''}
+                    <span class="text-xs font-extrabold leading-tight">D${d}</span>
+                    <span class="text-[10px] opacity-80 leading-tight mt-0.5">${dateShort}</span>
+                    <div class="flex items-center gap-0.5 mt-1">
+                        <span class="w-1.5 h-1.5 rounded-full ${kCount === HABITS.length ? (isBothComplete ? 'bg-white' : 'bg-slatebrand-600') : (kCount > 0 ? 'bg-slatebrand-400' : 'bg-black/10')}"></span>
+                        <span class="w-1.5 h-1.5 rounded-full ${cCount === HABITS.length ? (isBothComplete ? 'bg-white' : 'bg-sage-600') : (cCount > 0 ? 'bg-sage-400' : 'bg-black/10')}"></span>
+                    </div>
+                `;
+
+                btn.addEventListener('click', () => {
+                    state.selectedDay = d;
+                    saveState();
+                    renderAll();
+                    // Smooth scroll to checklist on mobile
+                    if (window.innerWidth < 768) {
+                        window.scrollTo({ top: 180, behavior: 'smooth' });
+                    }
+                });
+
+                grid.appendChild(btn);
+            }
+        }
+
+        // Mobile Tab Switching
+        function setupMobileTabs() {
+            const tabK = document.getElementById('tab-kevin');
+            const tabC = document.getElementById('tab-courtney');
+            const tabB = document.getElementById('tab-both');
+            const colK = document.getElementById('col-kevin');
+            const colC = document.getElementById('col-courtney');
+
+            function setTab(mode) {
+                [tabK, tabC, tabB].forEach(t => {
+                    t.className = 'flex-1 py-2 px-3 rounded-lg text-sm font-semibold transition text-gray-600';
+                });
+                if (mode === 'kevin') {
+                    tabK.className = 'flex-1 py-2 px-3 rounded-lg text-sm font-semibold transition bg-white text-slatebrand-700 shadow-sm';
+                    colK.classList.remove('hidden');
+                    colC.classList.add('hidden', 'md:block');
+                } else if (mode === 'courtney') {
+                    tabC.className = 'flex-1 py-2 px-3 rounded-lg text-sm font-semibold transition bg-white text-sage-700 shadow-sm';
+                    colC.classList.remove('hidden');
+                    colK.classList.add('hidden', 'md:block');
+                } else {
+                    tabB.className = 'flex-1 py-2 px-3 rounded-lg text-sm font-semibold transition bg-white text-gray-900 shadow-sm';
+                    colK.classList.remove('hidden');
+                    colC.classList.remove('hidden');
+                }
+            }
+
+            tabK.addEventListener('click', () => setTab('kevin'));
+            tabC.addEventListener('click', () => setTab('courtney'));
+            tabB.addEventListener('click', () => setTab('both'));
+        }
+
+        function renderAll() {
+            renderDashboard();
+            renderDailyView();
+            renderCalendarGrid();
+        }
+
+        // Event Listeners Initialization
+        function init() {
+            loadState();
+            renderAll();
+            setupMobileTabs();
+
+            // Day Navigation
+            document.getElementById('prev-day-btn').addEventListener('click', () => {
+                if (state.selectedDay > 1) {
+                    state.selectedDay--;
+                    saveState();
+                    renderAll();
+                }
+            });
+
+            document.getElementById('next-day-btn').addEventListener('click', () => {
+                if (state.selectedDay < TOTAL_DAYS) {
+                    state.selectedDay++;
+                    saveState();
+                    renderAll();
+                }
+            });
+
+            document.getElementById('jump-today-btn').addEventListener('click', () => {
+                state.selectedDay = 1;
+                saveState();
+                renderAll();
+                showToast('Jumped to Day 1 (Jan 3, 2027)');
+            });
+
+            // Auto-save Quick Notes
+            document.getElementById('daily-notes').addEventListener('input', (e) => {
+                state.days[state.selectedDay].notes = e.target.value;
+                saveState();
+            });
+
+            // Print / Export
+            document.getElementById('print-btn').addEventListener('click', () => {
+                window.print();
+            });
+
+            // Reset Modal
+            const modal = document.getElementById('reset-modal');
+            document.getElementById('open-reset-btn').addEventListener('click', () => {
+                modal.classList.remove('hidden');
+            });
+            document.getElementById('cancel-reset-btn').addEventListener('click', () => {
+                modal.classList.add('hidden');
+            });
+            document.getElementById('confirm-reset-btn').addEventListener('click', () => {
+                localStorage.removeItem(STORAGE_KEY);
+                state = { selectedDay: 1, days: {} };
+                for (let d = 1; d <= TOTAL_DAYS; d++) {
+                    state.days[d] = createEmptyDay();
+                }
+                saveState();
+                renderAll();
+                modal.classList.add('hidden');
+                showToast('All progress has been reset.');
+            });
+        }
+
+        window.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
